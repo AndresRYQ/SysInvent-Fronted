@@ -74,6 +74,16 @@ function obtenerFechaActual(): string {
     .slice(0, 10)
 }
 
+function obtenerFechaConDesplazamiento(dias: number): string {
+  const fecha = new Date()
+  fecha.setDate(fecha.getDate() + dias)
+  const diferencia = fecha.getTimezoneOffset() * 60_000
+
+  return new Date(fecha.getTime() - diferencia)
+    .toISOString()
+    .slice(0, 10)
+}
+
 function calcularCantidadDistribuida(
   distribuciones:
     DistribucionValeConsumoFormData[],
@@ -609,6 +619,20 @@ export function ValeConsumoForm({
       return
     }
 
+    const fechaMinimaPermitida =
+      obtenerFechaConDesplazamiento(-3)
+    const fechaMaximaPermitida = obtenerFechaActual()
+
+    if (
+      fechaVale < fechaMinimaPermitida ||
+      fechaVale > fechaMaximaPermitida
+    ) {
+      setError(
+        `La fecha del vale debe estar entre ${fechaMinimaPermitida} y ${fechaMaximaPermitida}.`,
+      )
+      return
+    }
+
     if (!centroCostoId) {
       setError(
         'Selecciona un centro de costo.',
@@ -731,6 +755,8 @@ export function ValeConsumoForm({
             id="valeFecha"
             value={fechaVale}
             onChange={setFechaVale}
+            minValue={obtenerFechaConDesplazamiento(-3)}
+            maxValue={obtenerFechaActual()}
           />
         </div>
 
